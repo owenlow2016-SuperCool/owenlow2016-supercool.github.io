@@ -28,7 +28,7 @@ if(part!=='clock'){
   if(H){hero.addEventListener('click',e=>{const r=hero.getBoundingClientRect();H.burst(e.clientX-r.left,e.clientY-r.top)});
     const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
     const loop=n=>{if(vis&&on)H.draw((n-t0)/1000);if(!window.__hold)requestAnimationFrame(loop)};
-    window.__draw=t=>H.draw(t);window.__hero=H;
+    window.__draw=t=>{for(let i=12;i>=0;i--)H.draw(t-i*.12)};window.__hero=H;
     if(still)H.draw(3.1);else requestAnimationFrame(loop);
     new IntersectionObserver(a=>on=a[0].isIntersecting).observe(hero);document.addEventListener('visibilitychange',()=>vis=!document.hidden)}
 }

@@ -29,8 +29,7 @@ void main(){
   base*=1.-.10*m.r-.04*m.g;vec3 x=base+add*(1.-base*.42);x*=1.+tick*.10*m.b;
   x+=(h2(gl_FragCoord.xy+fract(t)*61.)-.5)*.022;
   for(int i=0;i<5;i++){vec2 S=i==0?vec2(-.42,.36):i==1?vec2(1.42,.40):i==2?vec2(3.62,.38):i==3?vec2(5.72,.42):vec2(6.05,-1.22);float ts=.22+.045*float(i)+.02;float f=exp(-pow((ph-ts)/.020,2.));vec2 d=abs(P-S);float r=length(d);float st=exp(-d.x*7.)*exp(-d.y*55.)+exp(-d.y*7.)*exp(-d.x*55.)+.55*exp(-r*r*90.);x+=vec3(1.,.93,.74)*st*f*1.3;}
-  float al=cut>.5?clamp(max(m.r,m.g)*1.02,0.,1.):1.;
-  o=vec4(clamp(x,0.,1.)*fade*al,al);}`;
+  float tx=clamp(max(m.r,m.g)*1.02,0.,1.);if(cut>.5){float hd=g.b*.72;o=vec4(clamp(x,0.,1.)*tx,tx+(1.-tx)*hd)*fade;}else o=vec4(clamp(x,0.,1.)*fade,1.);}`;
 const DV=`#version 300 es
 in vec4 a;in vec4 b;uniform float t;uniform vec2 res;uniform float dpr;out float q;out float w;
 void main(){float L=a.w;float k=fract(t/L+b.x);float x=a.x+sin(t*b.y+b.x*40.)*.025+k*b.z;float y=mix(-1.1,1.15,k)*1.+a.y*.0;y=fract((a.y+k*1.0))*2.3-1.15;
