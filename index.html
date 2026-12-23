@@ -1,1 +1,37 @@
-<!doctype html><html lang="zh"><meta charset="utf-8"><title>Market clock</title><body style="margin:0;background:#050B08;color:#8FA398;font:16px sans-serif;display:grid;place-items:center;height:100vh">OK
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#050B08">
+<title>没有计划就不做单</title>
+<link rel="preload" as="image" href="assets/plate.webp">
+<style>
+html,body{margin:0;height:100%;background:#050B08;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#wrap{position:fixed;inset:0;display:flex;flex-direction:column;background:#050B08}
+#hero{flex:none;width:100%;cursor:pointer;touch-action:manipulation}
+#clock{flex:1 1 0;min-height:0;width:100%;position:relative}
+#seam{position:absolute;left:0;right:0;height:34px;pointer-events:none;z-index:9;background:linear-gradient(to bottom,rgba(5,11,8,0),#050B08 72%,rgba(5,11,8,0))}
+</style></head><body>
+<div id="wrap"><div id="hero" role="img" aria-label="没有计划就不做单，写好计划才能赚大钱"></div><div id="clock"></div><div id="seam"></div></div>
+<script type="module">
+import{mountHero}from'./hero.js';
+const q=new URLSearchParams(location.search),part=q.get('part')||'all',$=i=>document.getElementById(i);
+const hero=$('hero'),clock=$('clock'),seam=$('seam');
+function layout(){const W=innerWidth,H=innerHeight;let h;
+  if(part==='hero')h=H;else if(part==='clock')h=0;else{h=W/3;const need=W<560?300:Math.min(330,W*.30);if(H-h<need)h=Math.max(W*.20,Math.min(h,H-need));if(H<W*.30)h=H}
+  hero.style.height=h+'px';hero.style.display=h<2?'none':'';clock.style.display=(part==='hero'||H-h<90)?'none':'';seam.style.display=(h>2&&H-h>90)?'':'none';seam.style.top=(h-26)+'px'}
+layout();
+let H=null,vis=true,on=true,t0=performance.now()-Number(q.get('at')||0)*1000;
+addEventListener('resize',()=>{layout();H&&H.fit()});
+if(part!=='clock'){
+  let bills=null;try{const m=await import('./bills/adapter.js');bills=m.default}catch(e){}
+  H=await mountHero(hero,{bills}).catch(e=>(console.warn(e),null));
+  if(H){hero.addEventListener('click',e=>{const r=hero.getBoundingClientRect();H.burst(e.clientX-r.left,e.clientY-r.top)});
+    const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const loop=n=>{if(vis&&on)H.draw((n-t0)/1000);if(!window.__hold)requestAnimationFrame(loop)};
+    window.__draw=t=>H.draw(t);window.__hero=H;
+    if(still)H.draw(3.1);else requestAnimationFrame(loop);
+    new IntersectionObserver(a=>on=a[0].isIntersecting).observe(hero);document.addEventListener('visibilitychange',()=>vis=!document.hidden)}
+}
+if(part!=='hero'){try{const{mountClock}=await import('./clock/clock.js');mountClock(clock)}catch(e){console.warn(e)}}
+window.__ready=true;
+</script></body></html>
