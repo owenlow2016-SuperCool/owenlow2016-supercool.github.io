@@ -1,4 +1,4 @@
-import{createBills}from'./bills.js';
+import{createBills}from'./bills.js?v=12240458';
 const u=f=>new URL(f,import.meta.url).href;
 export default async(back,front)=>{
   const textures={front:u('bill-front.webp'),back:u('bill-back.webp'),normal:u('bill-normal.webp')},p=!!window.__hold;

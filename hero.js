@@ -26,7 +26,7 @@ void main(){
   float amp=tick+run*.55+hero*1.15+boost*.9*smoothstep(4.,6.6,P.x);
   vec3 col=mix(vec3(.05,1.,.50),vec3(1.,.48,.10),g.a);
   add+=col*(g.r*amp*.95+g.g*max(amp,0.)*.55);
-  base*=1.-.10*m.r-.04*m.g;vec3 x=base+add*(1.-base*.42);x*=1.+tick*.10*m.b;
+  base*=1.-.10*m.r-.04*m.g;float ex=max(max(-uv.y,uv.y-1.),0.);add*=exp(-ex*9.);base=mix(vec3(.018,.040,.030),base,exp(-ex*2.6));vec3 x=base+add*(1.-base*.42);x*=1.+tick*.10*m.b;
   x+=(h2(gl_FragCoord.xy+fract(t)*61.)-.5)*.022;
   for(int i=0;i<5;i++){vec2 S=i==0?vec2(-.42,.36):i==1?vec2(1.42,.40):i==2?vec2(3.62,.38):i==3?vec2(5.72,.42):vec2(6.05,-1.22);float ts=.22+.045*float(i)+.02;float f=exp(-pow((ph-ts)/.020,2.));vec2 d=abs(P-S);float r=length(d);float st=exp(-d.x*7.)*exp(-d.y*55.)+exp(-d.y*7.)*exp(-d.x*55.)+.55*exp(-r*r*90.);x+=vec3(1.,.93,.74)*st*f*1.3;}
   float tx=clamp(max(m.r,m.g)*1.02,0.,1.);if(cut>.5){float hd=g.b*.72;o=vec4(clamp(x,0.,1.)*tx,tx+(1.-tx)*hd)*fade;}else o=vec4(clamp(x,0.,1.)*fade,1.);}`;
@@ -55,6 +55,6 @@ export async function mountHero(el,{base='./assets/',bills=null}={}){
   if(bills){try{[B1,B3]=await bills(c1,c3)}catch(e){console.warn('bills',e)}}
   let W=0,H=0,D=1,crop=new Float32Array([0,0,1,1]),boost=0;
   const fit=()=>{const r=el.getBoundingClientRect();W=Math.max(1,r.width);H=Math.max(1,r.height);D=Math.min(2,devicePixelRatio||1);for(const c of[c0,c2]){c.width=Math.round(W*D);c.height=Math.round(H*D)}
-    const a=W/H;if(a>3){const h=3/a;crop.set([0,(1-h)*.30,1,h])}else{const w=a/3;crop.set([(1-w)/2,0,w,1])}B1&&B1.resize(W,H,D);B3&&B3.resize(W,H,D)};fit();
+    const a=W/H,A=img[0].naturalWidth/img[0].naturalHeight,h=A/a;crop.set([0,h<=1?(1-h)*.30:(1-h)*(h<1.5?.55:.42),1,h]);B1&&B1.resize(W,H,D);B3&&B3.resize(W,H,D)};fit();
   const api={fit,draw(t){boost*=.93;const f=Math.min(1,.0+t/.9);L0&&L0.draw(t,f,crop,boost,D);B1&&B1.draw(t);L2&&L2.draw(t,f,crop,boost,D);B3&&B3.draw(t)},burst(x,y,n=34){boost=1;B1&&B1.burst&&B1.burst(x,y,n);B3&&B3.burst&&B3.burst(x,y,Math.round(n*.18))},canvases:[c0,c1,c2,c3]};
   return api}
