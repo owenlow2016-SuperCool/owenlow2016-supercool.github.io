@@ -130,14 +130,15 @@ void main(){ivec2 p=ivec2(gl_FragCoord.x,uS.y-gl_FragCoord.y);vec4 s=texelFetch(
 // ---------- CPU 版的弯曲（跟着色器一样，用来算范围和速度） ----------
 const P = new Float64Array(3);
 function arcJS(dx, dy, k, am, q, ph) {
-  const s = P[0] * dx + P[1] * dy, t = -P[0] * dy + P[1] * dx, h = s / 5, b = am * Math.sin(ph); let X = 0, Z = 0, th;
-  for (let i = 0; i < 5; i++) { const u = (i + .5) * h; th = k * u + am * Math.sin(q * u + ph) - b; X += Math.cos(th); Z += Math.sin(th); }
-  P[0] = dx * X * h - dy * t; P[1] = dy * X * h + dx * t; P[2] = Z * h;
+  const s = P[0] * dx + P[1] * dy, t = -P[0] * dy + P[1] * dx, h = s / 7, b = am * Math.sin(ph), o = P[2]; let X = 0, Z = 0, th;
+  for (let i = 0; i < 7; i++) { const u = (i + .5) * h; th = k * u + am * Math.sin(q * u + ph) - b; X += Math.cos(th); Z += Math.sin(th); }
+  th = k * s + am * Math.sin(q * s + ph) - b; X = X * h - o * Math.sin(th); P[0] = dx * X - dy * t; P[1] = dy * X + dx * t; P[2] = Z * h + o * Math.cos(th);
 }
 function shapeJS(x, y, s) {
-  const f = s.fold * .5; let c0 = 0; if (x * s.cx > BW * .49 && y * s.cy > BH * .49) { const k = s.ck, th = k * s.cs, l = Math.hypot(.8, 1), m = Math.sin(th) / k - s.cs; x += s.cx * .8 / l * m; y += s.cy / l * m; c0 = (1 - Math.cos(th)) / k; }
-  P[2] = 0; P[0] = x * Math.cos(f); P[1] = y;
-  const lift = Math.abs(x) * Math.sin(f) + c0, z2 = s.k2 * (P[1] * s.dx - P[0] * s.dy) ** 2 * .5; arcJS(s.dx, s.dy, s.k, s.am, s.q, s.ph); P[2] += lift + z2;
+  const l = Math.hypot(.8, 1), ex = s.cx * .8 / l, ey = s.cy / l, u = (x - s.cx * BW / 2) * ex + (y - s.cy * BH / 2) * ey + s.cs; let z = 0;
+  if (u > 0) { const k = s.ck, th = k * u, m = Math.sin(th) / k - u; x += ex * m; y += ey * m; z = (1 - Math.cos(th)) / k; }
+  const r = Math.sqrt(x * x + .0009), c = Math.cos(s.fold * .5), n = Math.sin(s.fold * .5); P[0] = x * c - z * n * x / r; P[1] = y; P[2] = (r - .03) * n + z * c;
+  arcJS(-s.dy, s.dx, s.k2, 0, 1, 0); arcJS(s.dx, s.dy, s.k, s.am, s.q, s.ph);
 }
 
 // ---------- 每张钞票的「命」：出生时抽好全部参数，之后位置姿态只跟年龄有关 ----------
@@ -261,7 +262,7 @@ export async function createBills({ canvas, textures, seed = 7, count = 34, loop
     if (!b) { const r = rand(hash(seed, st.id, live ? n : 0)); b = born(st.layer, r, env, { x: live ? (st.x + n * .754878 % 1 + 1) % 1 : st.x, inKeep: st.inKeep }); if (cache.size > 600) cache.clear(); cache.set(id, b); } return b;
   }
 
-  const list = [], G = []; for (let i = 0; i < MAXB; i++) list.push({}); for (const y of [-.5, 0, .5]) for (const x of [-.5, -.25, 0, .25, .5]) G.push([x * BW, y * BH, x !== .25 && x !== -.25]);
+  const list = [], G = [[0, 0, true]]; for (let i = 0; i < MAXB; i++) list.push({}); for (const e of [-.5, .5]) { for (let i = 0; i < 9; i++) G.push([(i / 8 - .5) * BW, e * BH, i % 4 === 0]); for (const y of [-.25, 0, .25]) G.push([e * BW, y * BH, y === 0]); }
   const px = (s, o) => { const w = CAM - (s.c[2] + s.R[2] * P[0] + s.R[5] * P[1] + s.R[8] * P[2]), m = env.U * dpr * CAM / Math.max(w, 1.5); o[0] = VW / 2 + (s.c[0] + s.R[0] * P[0] + s.R[3] * P[1] + s.R[6] * P[2]) * m; o[1] = VH / 2 - (s.c[1] + s.R[1] * P[0] + s.R[4] * P[1] + s.R[7] * P[2]) * m; };
   const A = [0, 0], B = [0, 0], C0 = [0, 0];
   // 算一张：屏幕范围、模糊半径、速度场（仿射拟合）
@@ -274,7 +275,8 @@ export async function createBills({ canvas, textures, seed = 7, count = 34, loop
     }
     const S = env.U * dpr * CAM / (CAM - z), grow = .075 * S + 1.5; x0 -= grow; x1 += grow; y0 -= grow; y1 += grow;
     const dz = Math.max(0, Math.abs(z) - 1.3), coc = Math.min(.26 * aperture * env.U * dpr * dz / (CAM - z) * (z < 0 ? .34 : 1), 90 * dpr), cap = 110 * dpr; mm = Math.min(mm, cap); if (coc < .7) mm = mm < 1.5 * dpr ? 0 : mm;
-    const pad = (coc < .7 ? 0 : coc) + mm * .55; if (x1 + pad < 0 || x0 - pad > VW || y1 + pad < 0 || y0 - pad > VH) return n;
+    const pad = (coc < .7 ? 0 : coc * 1.44) + mm * .76;            // 模糊分两趟，每趟半径 0.72 倍，加起来会扩到 1.44 倍；留少了就会切出直边
+    if (x1 + pad < 0 || x0 - pad > VW || y1 + pad < 0 || y0 - pad > VH) return n;
     sx /= k; sy /= k; mx /= k; my /= k; let a = 0, bb = 0, d = 0, e0 = 0, e1 = 0, e2 = 0, e3 = 0;
     for (let i = 0; i < q.length; i += 4) { const X = q[i] - sx, Y = q[i + 1] - sy, vx = q[i + 2] - mx, vy = q[i + 3] - my; a += X * X; bb += X * Y; d += Y * Y; e0 += vx * X; e1 += vx * Y; e2 += vy * X; e3 += vy * Y; }
     const lam = (a + d) * .02 + 4; a += lam; d += lam; const D = a * d - bb * bb;
@@ -285,7 +287,7 @@ export async function createBills({ canvas, textures, seed = 7, count = 34, loop
   function pack(v, f) {
     let x = 1, y = 1, row = 0; const { AW, AH } = res; const o = v.slice().sort((a, b) => (b.y1 - b.y0 + 2 * b.pad) * b.r - (a.y1 - a.y0 + 2 * a.pad) * a.r);
     for (const e of o) {
-      const r = e.rr = Math.min(1, e.r * f), g = e.pad + 3 / r; e.ox = Math.floor(Math.max(e.x0 - g, -g - 2)); e.oy = Math.floor(Math.max(e.y0 - g, -g - 2)); e.tw = Math.ceil((Math.min(e.x1 + g, VW + g + 2) - e.ox) * r); e.th = Math.ceil((Math.min(e.y1 + g, VH + g + 2) - e.oy) * r);
+      const r = e.rr = Math.min(1, e.r * f), g = e.pad + (e.pad > 0 ? 5 : 3) / r; e.ox = Math.floor(Math.max(e.x0 - g, -g - 2)); e.oy = Math.floor(Math.max(e.y0 - g, -g - 2)); e.tw = Math.ceil((Math.min(e.x1 + g, VW + g + 2) - e.ox) * r); e.th = Math.ceil((Math.min(e.y1 + g, VH + g + 2) - e.oy) * r);
       if (e.tw > AW - 2) return false; if (x + e.tw + 1 > AW) { x = 1; y += row + 1; row = 0; } if (y + e.th + 1 > AH) return false; e.tx = x; e.ty = y; x += e.tw + 1; row = Math.max(row, e.th);
     } return true;
   }

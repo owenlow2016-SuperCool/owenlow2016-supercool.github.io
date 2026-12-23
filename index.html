@@ -12,7 +12,7 @@ html,body{margin:0;height:100%;background:#050B08;overflow:hidden;-webkit-tap-hi
 </style></head><body>
 <div id="wrap"><div id="hero" role="img" aria-label="没有计划就不做单，写好计划才能赚大钱"></div><div id="clock"></div><div id="seam"></div></div>
 <script type="module">
-import{mountHero}from'./hero.js?v=12240458';
+import{mountHero}from'./hero.js?v=12240510';
 const q=new URLSearchParams(location.search),part=q.get('part')||'all',$=i=>document.getElementById(i);
 const hero=$('hero'),clock=$('clock'),seam=$('seam');
 function layout(){const W=innerWidth,H=innerHeight;let h;
@@ -22,7 +22,7 @@ layout();
 let H=null,vis=true,on=true,t0=performance.now()-Number(q.get('at')||0)*1000;
 addEventListener('resize',()=>{layout();H&&H.fit()});
 if(part!=='clock'){
-  let bills=null;try{const m=await import('./bills/adapter.js?v=12240458');bills=m.default}catch(e){}
+  let bills=null;try{const m=await import('./bills/adapter.js?v=12240510');bills=m.default}catch(e){}
   H=await mountHero(hero,{bills}).catch(e=>(console.warn(e),null));
   if(H){hero.addEventListener('click',e=>{const r=hero.getBoundingClientRect();H.burst(e.clientX-r.left,e.clientY-r.top)});
     const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -31,6 +31,6 @@ if(part!=='clock'){
     if(still)H.draw(3.1);else requestAnimationFrame(loop);
     new IntersectionObserver(a=>on=a[0].isIntersecting).observe(hero);document.addEventListener('visibilitychange',()=>vis=!document.hidden)}
 }
-if(part!=='hero'){try{const{mountClock}=await import('./clock/clock.js?v=12240458');mountClock(clock,{fade:part==='clock'?0:undefined})}catch(e){console.warn(e)}}
+if(part!=='hero'){try{const{mountClock}=await import('./clock/clock.js?v=12240510');mountClock(clock,{fade:part==='clock'?0:undefined})}catch(e){console.warn(e)}}
 window.__ready=true;
 </script></body></html>
