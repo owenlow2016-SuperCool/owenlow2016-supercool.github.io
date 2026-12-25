@@ -1,0 +1,90 @@
+/* ==========================================================
+   5M 工具｜颜色、字体、间距
+   这里是唯一来源。要改颜色或字体，只改这一个档案，全部页面一起变。
+   一般页面：<link rel="stylesheet" href="…/shared/tokens.css">
+             <link rel="stylesheet" href="…/shared/base.css">   （字体会一起进来）
+   嵌进 Notion 的小块：只连 tokens.css，字体自己带。
+   ========================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- 底 ---------- */
+  --paper: #F6F3EC;        /* 纸：整页的底 */
+  --paper-2: #EDE8DC;      /* 深一点的纸：分区、表头 */
+  --white: #FFFFFF;        /* 白：卡片、表格、输入框 */
+  --ink: #15181B;          /* 墨：文字，也可以整块当深色区 */
+  --ink-2: #1F2428;        /* 深色区里面的卡片 */
+  --ink-3: #363D42;        /* 深色区里面的线、空格子 */
+
+  /* ---------- 字 ---------- */
+  --text: var(--ink);
+  --muted: #5E6569;        /* 灰字：说明、注释 */
+  --on-ink: #F6F3EC;       /* 深色区上面的字 */
+  --on-ink-muted: #A8B0B3; /* 深色区上面的灰字 */
+
+  /* ---------- 三个有意思的颜色 ----------
+     不带尾巴的 = 大块、格子、线
+     -text     = 米白底上面的字（对比度过 AA）
+     -on-ink   = 深色区上面的字
+     -soft     = 很淡的底色                      */
+  --teal: #0B8F7E;         /* 青：有计划、赚 */
+  --teal-text: #0A6B5F;
+  --teal-on-ink: #4CC9B5;
+  --teal-soft: #DBEDE8;
+
+  --orange: #E2562B;       /* 橙：计划外、亏 */
+  --orange-text: #B23C16;
+  --orange-on-ink: #FF8E66;
+  --orange-soft: #FBE3D9;
+
+  --gold: #D39A2D;         /* 金：过关、这个星期、重点块 */
+  --gold-text: #7A5714;
+  --gold-on-ink: #EDBB55;
+  --gold-soft: #F5E6C4;
+
+  /* ---------- 线 ---------- */
+  --line: #DDD7CA;
+  --line-2: #B9B2A2;       /* 空格子的框、要看清楚的线 */
+
+  /* ---------- 字体 ---------- */
+  --font: "Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  /* 数字和英文的大字用这个；后面接中文字体，中英夹在一起也不会乱 */
+  --font-num: "Archivo Variable", "Archivo", "Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+
+  /* ---------- 字级 ---------- */
+  --t-hero: clamp(2.75rem, 1.2rem + 7vw, 6.5rem);
+  --t-h1: clamp(2.125rem, 1.4rem + 3.4vw, 3.75rem);
+  --t-h2: clamp(1.75rem, 1.35rem + 1.9vw, 2.75rem);
+  --t-h3: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  --t-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --t-body: 1rem;
+  --t-small: 0.875rem;
+  --t-tiny: 0.8125rem;     /* 最小就到这里 */
+
+  /* ---------- 间距（4 的倍数） ---------- */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 72px;
+  --s9: 112px;
+
+  --wrap: 1120px;                        /* 内容最宽 */
+  --measure: 38em;                       /* 一行字最长 */
+  --gutter: clamp(18px, 4.6vw, 40px);    /* 页面左右留白 */
+
+  /* ---------- 形 ---------- */
+  --r1: 4px;               /* 标签、小格子 */
+  --r2: 6px;               /* 按钮、输入框 */
+  --r3: 8px;               /* 大块。最圆就到 8 */
+
+  /* ---------- 动 ---------- */
+  --pop: cubic-bezier(.2, 1.5, .4, 1);   /* 格子弹出来 */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --fast: 140ms;
+  --mid: 260ms;
+}

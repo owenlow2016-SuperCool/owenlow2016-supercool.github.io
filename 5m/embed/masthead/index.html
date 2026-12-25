@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>5M 交易日记｜报头</title>
+<!-- 嵌进 Notion 首页最上面的报头。
+     字体在这个文件夹里面，只有用到的字。改了字，要跑 tools/masthead/make_fonts.py。
+     看别的时间长什么样：网址后面加 ?t=2027-01-04T08:30 （马来西亚时间） -->
+<link rel="preload" href="han-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="time.js">
+<link rel="stylesheet" href="../../shared/tokens.css">
+<style>
+@font-face{font-family:"M Num";src:url(archivo.woff2) format("woff2");font-weight:500 900;font-display:block}
+@font-face{font-family:"M Han";src:url(han-500.woff2) format("woff2");font-weight:500;font-display:block}
+@font-face{font-family:"M Han";src:url(han-900.woff2) format("woff2");font-weight:900;font-display:block}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--ink,#15181B);color:var(--on-ink,#F6F3EC);font:500 13px/1.3 "M Num","M Han","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow:hidden}
+.m{height:100%;display:grid;grid-template-rows:1fr auto}
+
+/* 上面是一张格子纸，--h 是半格：一个字块 4×4，一个小格子 2×2，一个星期 1×1。
+   几行几列、什么放哪里，由下面的 layout() 按框的大小算 */
+.top{position:relative;display:grid;grid-template-columns:repeat(var(--n,38),1fr);align-content:center;min-height:0;overflow:hidden;visibility:hidden}
+.top.ready{visibility:visible}
+.top > *{min-width:0}
+
+h1{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--h)*.24);padding:calc(var(--h)*.12)}
+h1 span{display:grid;place-items:center;border-radius:calc(var(--h)*.32);background:var(--paper,#F6F3EC);box-shadow:inset 0 calc(var(--h)*-.24) 0 #D5CDBC;color:var(--ink,#15181B);font-size:calc(var(--h)*2.72);font-weight:900;line-height:1;padding-bottom:calc(var(--h)*.28)}
+h1 .key{background:var(--gold,#D39A2D);box-shadow:inset 0 calc(var(--h)*-.24) 0 #AA7817;font-size:calc(var(--h)*1.88);letter-spacing:-.05em;text-indent:-.05em}
+
+.line,.week,.date,.by{align-self:center;white-space:nowrap;line-height:1.2}
+.line,.week,.date{padding-left:calc(var(--h)*.14)}
+.line{font-size:max(15px,calc(var(--h)*.98));font-weight:900}
+.by{color:var(--on-ink-muted,#A8B0B3);font-size:max(12px,calc(var(--h)*.5))}
+.week{font-size:max(13px,calc(var(--h)*.74));font-weight:900;line-height:1}
+.week b{margin:0 .1em;color:var(--gold-on-ink,#EDBB55);font-size:2em;letter-spacing:-.03em}
+.date{font-size:max(12px,calc(var(--h)*.58))}
+.end{justify-self:end;text-align:right;padding-right:calc(var(--h)*.12)}
+
+/* 一年的格子：一行一季，一格一个星期。金色是这个星期 */
+.yr{display:grid;grid-template-columns:repeat(var(--k,13),1fr);grid-auto-rows:var(--h)}
+.yr i,.d{border-radius:calc(var(--h)*.16);margin:calc(var(--h)*.09);box-shadow:inset 0 0 0 max(1px,calc(var(--h)*.07)) #343C42}
+.yr i{grid-area:calc(var(--q) + 1)/var(--c)}
+.yr .past{background:#414A51;box-shadow:none}
+.yr .past.q{background:#8D979D}
+.yr .now{background:var(--gold,#D39A2D);box-shadow:inset 0 calc(var(--h)*-.1) 0 #AA7817}
+
+/* 小格子：青是有计划，橙是计划外，空框是还没写 */
+.d{border-radius:calc(var(--h)*.24);margin:calc(var(--h)*.12);box-shadow:inset 0 0 0 max(1.5px,calc(var(--h)*.08)) #2B3136}
+.d.p{background:var(--teal,#0B8F7E);box-shadow:inset 0 calc(var(--h)*-.16) 0 #087567}
+.d.o{background:var(--orange,#E2562B);box-shadow:inset 0 calc(var(--h)*-.16) 0 #B9401A;rotate:9deg;scale:.92}
+
+/* 打开的时候弹一次，之后就不动 */
+.go h1 span,.go .d:is(.p,.o),.go .now{animation:pop .34s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
+.go .now{animation-delay:.78s}
+@keyframes pop{from{transform:scale(0)}}
+@media (prefers-reduced-motion:reduce){.go *{animation:none!important}}
+
+/* 三个盘：开着的那一格整块亮起来 */
+.mk{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;list-style:none;font-size:clamp(12.5px,1.35vw,16px)}
+.mk li{display:flex;align-items:baseline;gap:.6em;min-width:0;padding:.75em 1.5em;background:var(--ink-2,#1F2428);color:var(--on-ink-muted,#A8B0B3);white-space:nowrap}
+.mk li:first-child{padding-left:var(--edge,1.5em)}
+.mk li:last-child{padding-right:var(--edge,1.5em)}
+.mk b{color:var(--on-ink,#F6F3EC);font-weight:500}
+.mk small{margin-left:auto;font-size:.88em}
+.mk .brief{display:none}
+.mk .on{background:#23B8A4;color:var(--ink,#15181B)}
+.mk .on b{color:inherit}
+@media (max-width:899px){.mk small{display:none}}
+@media (max-width:519px){
+  .mk li{flex-direction:column;gap:0;padding-block:6px;font-size:12px}
+  .mk li + li{padding:6px 0 6px 13px}
+  .mk .text{display:none}
+  .mk .brief{display:inline}
+}
+</style>
+</head>
+<body>
+<header class="m">
+  <div class="top" id="top">
+    <h1 aria-label="5M 交易日记"><span class="key" style="--i:0">5M</span><span style="--i:1">交</span><span style="--i:2">易</span><span style="--i:3">日</span><span style="--i:4">记</span></h1>
+    <p class="line">没有计划，就不做单。</p>
+    <p class="week">第<b id="wk">–</b>周</p>
+    <p class="date" id="date"></p>
+    <div class="yr" id="yr" role="img"></div>
+    <p class="by">Designed by Owen</p>
+  </div>
+  <ul class="mk" id="mk" aria-label="三个市场现在的状态，马来西亚时间"></ul>
+</header>
+<script type="module">
+import { MARKETS, market, say, hours, today, week } from './time.js';
+const $ = (s) => document.querySelector(s);
+const fake = new URLSearchParams(location.search).get('t');
+const shift = fake ? Date.parse(fake.length > 16 ? fake : fake + ':00+08:00') - Date.now() : 0;
+const now = () => Date.now() + (shift || 0);
+
+/* ---------- 版面 ----------
+   两种排法，哪一种字块比较大就用哪一种：
+   wide  字块在左，一年的格子在右（1100 宽）
+   tall  字块在上，一年的格子在右下（700 宽、手机） */
+function layout() {
+  const top = $('#top'), W = top.clientWidth, H = top.clientHeight, K = +$('#yr').dataset.cols || 13;
+  let wide = Math.min(W / 38, H / 8.15);
+  if (H / wide > 8.7 && H / wide < 10.15) wide = H / 10.15;      // 多出来的高度刚好凑成一行小格子
+  let tall = Math.min(W / 22, H / 10.9), mode = 'full';
+  if (W < 520 && tall < W / 24) {                                // 手机上太矮：先收起口号，再矮就只留名字
+    mode = H / 8.8 < W / 27 ? 'name' : 'short';
+    tall = Math.min(W / 22, H / (mode === 'name' ? 4.4 : 8.8));
+  }
+  const isWide = wide >= tall && W >= 520, h = isWide ? wide : tall;
+  const n = Math.max(isWide ? 38 : 22, 2 * Math.round(W / h / 2)), room = H / h;
+  const R = n - K, x = 22;                                       // R = 一年的格子从第几列开始；x = 字块右边第一列
+
+  const put = (sel, r, c, rs, cs, end) => {
+    const e = $(sel);
+    e.hidden = !r;
+    if (r) { e.style.gridArea = `${r}/${c}/span ${rs}/span ${cs}`; e.classList.toggle('end', !!end); }
+  };
+  const cells = [];
+  const row = (r, from, to, pattern) => { for (let c = from, i = 0; c < to; c += 2, i++) cells.push([r, c, pattern[i] || '.']); };
+  let rows;                                                      // 每一行多高，单位是 h
+
+  if (isWide) {
+    const e = room > 10 ? 2 : 0;                                 // 够高就在最上面多放一排
+    rows = Array(8 + e).fill(1);
+    if (e) row(1, 2, n - 1, '..p...p..o........p');
+    put('.line', 1 + e, 2, 2, 20);
+    put('.week', 1 + e, R, 2, 6);
+    put('.date', 1 + e, n - 9, 2, 9, true);
+    put('h1', 3 + e, 2, 4, 20);
+    put('.yr', 3 + e, R, 4, K);
+    put('.by', 7 + e, R, 2, K, true);
+    row(1 + e, x, R - 1, '....'); row(3 + e, x, R - 1, 'p..o'); row(5 + e, x, R - 1, '.p..');
+    row(7 + e, 2, R - 1, 'pp.po.p...p....');
+  } else {
+    const t = mode === 'full' && room > 15.2 ? 1 : 0;            // 很高（手机）就上下各多放一排
+    const s = (mode === 'full' ? 2 : 0) + (t ? 3 : 0), more = room > 12.8;
+    rows = [...(t ? [1, 1, .35] : []), ...Array(s - (t ? 3 : 0) + 4).fill(1), .55, ...Array(4).fill(1), ...(more ? [.35, 1, 1] : [])];
+    if (mode === 'name') rows = [1, 1, 1, 1];
+    const full = mode === 'full', info = mode !== 'name';
+    if (t) row(1, 2, n - 1, '..p..o.p..');
+    put('.line', full && s - 1, 2, 2, n - 11);
+    put('.by', full && s - 1, n - 9, 2, 9, true);
+    put('h1', 1 + s, 2, 4, 20);
+    row(1 + s, x, n - 1, 'p.op..'); row(3 + s, x, n - 1, '.pp..o');
+    put('.week', info && 6 + s, 2, 2, R - 2);
+    put('.date', info && 8 + s, 2, 1, R - 2);
+    put('.yr', info && 6 + s, R, 4, K);
+    if (more && info) row(11 + s, 2, n - 1, 'pp.po.p..p..');
+  }
+  top.style.setProperty('--h', h + 'px');
+  top.style.setProperty('--n', n);
+  top.style.gridTemplateRows = rows.map((v) => v * h + 'px').join(' ');
+  $('.m').style.setProperty('--edge', W / n + h * .13 + 'px');   // 下面那一条的字，跟字块左右对齐
+
+  top.querySelectorAll('.d').forEach((e) => e.remove());
+  let i = 5;
+  for (const [r, c, k] of cells) {
+    const e = document.createElement('i');
+    e.className = k === '.' ? 'd' : 'd ' + k;
+    e.style.cssText = `grid-area:${r}/${c}/span 2/span 2;--i:${k === '.' ? 0 : i++}`;
+    top.append(e);
+  }
+  top.classList.add('ready');
+}
+
+/* ---------- 内容：每分钟更新一次 ---------- */
+function draw() {
+  const t = now(), d = today(t), w = week(t);
+  $('#date').textContent = (innerWidth < 520 ? '' : d.y + '年') + `${d.m}月${d.d}日 星期${d.wd}`;
+  $('#wk').textContent = w.no;
+  $('#mk').innerHTML = [1, 2, 3].map((r) => {
+    const s = say(market(r, t), t);
+    return `<li class="${s.open ? 'on' : ''}"><b>${MARKETS[r].city}</b><span class="text">${s.text}</span><span class="brief">${s.brief}</span><small>${hours(r, t)}</small></li>`;
+  }).join('');
+  const key = w.year + '-' + w.no, yr = $('#yr');
+  if (yr.dataset.key === key) return;                            // 还是同一个星期，格子不用重画
+  yr.dataset.key = key;
+  yr.dataset.cols = w.total > 52 ? 14 : 13;
+  yr.style.setProperty('--k', yr.dataset.cols);
+  const quarter = (n) => Math.min(3, Math.floor((n - 1) / 13));  // 0–3；有第 53 周的年份，它跟第四季同一行
+  yr.setAttribute('aria-label', `一年 ${w.total} 个星期，现在是第 ${w.no} 周`);
+  yr.innerHTML = Array.from({ length: w.total }, (_, i) => {
+    const n = i + 1, q = quarter(n);
+    const c = n === w.no ? 'now' : n < w.no ? 'past' + (q === quarter(w.no) ? ' q' : '') : '';
+    return `<i class="${c}" style="--q:${q};--c:${n - q * 13}"></i>`;
+  }).join('');
+}
+
+(function tick() { draw(); layout(); setTimeout(tick, 60050 - (now() % 60000)); })();
+$('.m').classList.add('go');                                     // 只在刚打开时弹一次
+setTimeout(() => $('.m').classList.remove('go'), 1600);
+new ResizeObserver(() => { draw(); layout(); }).observe($('#top'));
+</script>
+</body>
+</html>
